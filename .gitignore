@@ -39,7 +39,7 @@ instance/
 
 # Documentation - ne uploaduj na GitHub
 *.md
-README.md
+!README.md
 
 # Project specific
 uploads/
