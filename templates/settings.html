@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+{% block title %}Postavke Sistema{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-gear-fill"></i> Postavke Face Recognition Sistema</h4>
+            </div>
+            <div class="card-body">
+                <form id="settingsForm">
+                    <!-- Face Recognition Parametri -->
+                    <h5 class="mb-3"><i class="bi bi-cpu"></i> Parametri Prepoznavanja</h5>
+
+                    <!-- Tolerance (Jacina) -->
+                    <div class="mb-4">
+                        <label for="tolerance" class="form-label">
+                            <strong>Prag Prepoznavanja (Jacina)</strong>
+                            <small class="text-muted">- Niže = strožije</small>
+                        </label>
+                        <div class="row align-items-center">
+                            <div class="col-9">
+                                <input type="range" class="form-range" id="tolerance" name="tolerance"
+                                       min="0.3" max="0.8" step="0.05" value="{{ config.TOLERANCE }}">
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="toleranceValue"
+                                       min="0.3" max="0.8" step="0.05" value="{{ config.TOLERANCE }}" readonly>
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            Minimalna pouzdanost: <span id="minConfidence">{{ ((1 - config.TOLERANCE) * 100)|round }}%</span>
+                        </small>
+                    </div>
+
+                    <!-- Model -->
+                    <div class="mb-4">
+                        <label for="model" class="form-label">
+                            <strong>Model Detekcije</strong>
+                        </label>
+                        <select class="form-select" id="model" name="model">
+                            <option value="hog" {% if config.MODEL == 'hog' %}selected{% endif %}>
+                                HOG (Brži, preporučeno)
+                            </option>
+                            <option value="cnn" {% if config.MODEL == 'cnn' %}selected{% endif %}>
+                                CNN (Tačniji, sporiji - zahtijeva GPU)
+                            </option>
+                        </select>
+                        <small class="text-muted">HOG je optimalan za real-time detekciju</small>
+                    </div>
+
+                    <!-- Frame Skip -->
+                    <div class="mb-4">
+                        <label for="frameSkip" class="form-label">
+                            <strong>Brzina Video Procesiranja</strong>
+                            <small class="text-muted">- Procesira svaki N-ti frame</small>
+                        </label>
+                        <div class="row align-items-center">
+                            <div class="col-9">
+                                <input type="range" class="form-range" id="frameSkip" name="frame_skip"
+                                       min="1" max="15" step="1" value="{{ config.FRAME_SKIP }}">
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="frameSkipValue"
+                                       min="1" max="15" step="1" value="{{ config.FRAME_SKIP }}" readonly>
+                            </div>
+                        </div>
+                        <small class="text-muted">Viši broj = brže procesiranje, ali manja tačnost</small>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Image Enhancement -->
+                    <h5 class="mb-3"><i class="bi bi-image"></i> Podešavanja Slike</h5>
+
+                    <!-- Sharpness -->
+                    <div class="mb-4">
+                        <label for="sharpness" class="form-label">
+                            <strong>Oštrina (Sharpness)</strong>
+                        </label>
+                        <div class="row align-items-center">
+                            <div class="col-9">
+                                <input type="range" class="form-range" id="sharpness" name="sharpness"
+                                       min="0.5" max="2.0" step="0.1" value="{{ config.SHARPNESS|default(1.0) }}">
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="sharpnessValue"
+                                       min="0.5" max="2.0" step="0.1" value="{{ config.SHARPNESS|default(1.0) }}" readonly>
+                            </div>
+                        </div>
+                        <small class="text-muted">1.0 = originalna oštrina</small>
+                    </div>
+
+                    <!-- Brightness -->
+                    <div class="mb-4">
+                        <label for="brightness" class="form-label">
+                            <strong>Svjetlina (Brightness)</strong>
+                        </label>
+                        <div class="row align-items-center">
+                            <div class="col-9">
+                                <input type="range" class="form-range" id="brightness" name="brightness"
+                                       min="0.5" max="1.5" step="0.1" value="{{ config.BRIGHTNESS|default(1.0) }}">
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="brightnessValue"
+                                       min="0.5" max="1.5" step="0.1" value="{{ config.BRIGHTNESS|default(1.0) }}" readonly>
+                            </div>
+                        </div>
+                        <small class="text-muted">1.0 = originalna svjetlina</small>
+                    </div>
+
+                    <!-- Contrast -->
+                    <div class="mb-4">
+                        <label for="contrast" class="form-label">
+                            <strong>Kontrast (Contrast)</strong>
+                        </label>
+                        <div class="row align-items-center">
+                            <div class="col-9">
+                                <input type="range" class="form-range" id="contrast" name="contrast"
+                                       min="0.5" max="1.5" step="0.1" value="{{ config.CONTRAST|default(1.0) }}">
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="contrastValue"
+                                       min="0.5" max="1.5" step="0.1" value="{{ config.CONTRAST|default(1.0) }}" readonly>
+                            </div>
+                        </div>
+                        <small class="text-muted">1.0 = originalni kontrast</small>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- File Upload -->
+                    <h5 class="mb-3"><i class="bi bi-file-earmark-arrow-up"></i> Upload Postavke</h5>
+
+                    <!-- Max File Size -->
+                    <div class="mb-4">
+                        <label for="maxFileSize" class="form-label">
+                            <strong>Maksimalna Veličina Fajla (MB)</strong>
+                        </label>
+                        <div class="row align-items-center">
+                            <div class="col-9">
+                                <input type="range" class="form-range" id="maxFileSize" name="max_file_size"
+                                       min="5" max="50" step="1" value="{{ (config.MAX_CONTENT_LENGTH / (1024 * 1024))|int }}">
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="maxFileSizeValue"
+                                       min="5" max="50" step="1" value="{{ (config.MAX_CONTENT_LENGTH / (1024 * 1024))|int }}" readonly>
+                            </div>
+                        </div>
+                        <small class="text-muted">Trenutna veličina: <span id="currentFileSize">{{ (config.MAX_CONTENT_LENGTH / (1024 * 1024))|int }} MB</span></small>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="button" class="btn btn-secondary" id="resetBtn">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset na Default
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Primijeni Izmjene
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Status message -->
+                <div id="statusMessage" class="alert mt-3" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Current Settings Info -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-info-circle"></i> Napomena</h6>
+                <ul class="text-muted small mb-0">
+                    <li>Izmjene se primjenjuju odmah bez restartovanja servera</li>
+                    <li>Postavke za oštinu, svjetlinu i kontrast se primjenjuju samo na nove slike/videe</li>
+                    <li>Za najbolje performanse, preporučujemo HOG model i frame skip između 3-7</li>
+                    <li>Niži prag prepoznavanja (tolerance) znači da sistem zahtijeva veću sličnost</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Sync range sliders with number inputs
+const tolerance = document.getElementById('tolerance');
+const toleranceValue = document.getElementById('toleranceValue');
+const minConfidence = document.getElementById('minConfidence');
+
+tolerance.addEventListener('input', function() {
+    toleranceValue.value = this.value;
+    const confidence = ((1 - parseFloat(this.value)) * 100).toFixed(0);
+    minConfidence.textContent = confidence + '%';
+});
+
+const frameSkip = document.getElementById('frameSkip');
+const frameSkipValue = document.getElementById('frameSkipValue');
+
+frameSkip.addEventListener('input', function() {
+    frameSkipValue.value = this.value;
+});
+
+const sharpness = document.getElementById('sharpness');
+const sharpnessValue = document.getElementById('sharpnessValue');
+
+sharpness.addEventListener('input', function() {
+    sharpnessValue.value = this.value;
+});
+
+const brightness = document.getElementById('brightness');
+const brightnessValue = document.getElementById('brightnessValue');
+
+brightness.addEventListener('input', function() {
+    brightnessValue.value = this.value;
+});
+
+const contrast = document.getElementById('contrast');
+const contrastValue = document.getElementById('contrastValue');
+
+contrast.addEventListener('input', function() {
+    contrastValue.value = this.value;
+});
+
+const maxFileSize = document.getElementById('maxFileSize');
+const maxFileSizeValue = document.getElementById('maxFileSizeValue');
+const currentFileSize = document.getElementById('currentFileSize');
+
+maxFileSize.addEventListener('input', function() {
+    maxFileSizeValue.value = this.value;
+    currentFileSize.textContent = this.value + ' MB';
+});
+
+// Form submission
+const settingsForm = document.getElementById('settingsForm');
+const statusMessage = document.getElementById('statusMessage');
+
+settingsForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const settings = Object.fromEntries(formData.entries());
+
+    try {
+        const response = await fetch('/api/update-settings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(settings)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            statusMessage.className = 'alert alert-success mt-3';
+            statusMessage.innerHTML = '<i class="bi bi-check-circle"></i> ' + result.message;
+            statusMessage.style.display = 'block';
+
+            // Hide after 3 seconds
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 3000);
+        } else {
+            statusMessage.className = 'alert alert-danger mt-3';
+            statusMessage.innerHTML = '<i class="bi bi-exclamation-triangle"></i> ' + result.error;
+            statusMessage.style.display = 'block';
+        }
+    } catch (error) {
+        statusMessage.className = 'alert alert-danger mt-3';
+        statusMessage.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Greška: ' + error.message;
+        statusMessage.style.display = 'block';
+    }
+});
+
+// Reset button
+const resetBtn = document.getElementById('resetBtn');
+
+resetBtn.addEventListener('click', async function() {
+    if (confirm('Da li ste sigurni da želite resetovati sve postavke na default vrijednosti?')) {
+        try {
+            const response = await fetch('/api/reset-settings', {
+                method: 'POST'
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                statusMessage.className = 'alert alert-success mt-3';
+                statusMessage.innerHTML = '<i class="bi bi-check-circle"></i> ' + result.message;
+                statusMessage.style.display = 'block';
+
+                // Reload page after 1 second
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+        } catch (error) {
+            statusMessage.className = 'alert alert-danger mt-3';
+            statusMessage.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Greška: ' + error.message;
+            statusMessage.style.display = 'block';
+        }
+    }
+});
+</script>
+{% endblock %}

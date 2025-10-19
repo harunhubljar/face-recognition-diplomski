@@ -1,0 +1,172 @@
+================================================================
+   PROMPT ZA GENERISANJE TEHNIČKOG DIJELA DIPLOMSKOG RADA
+================================================================
+
+UPUTSTVO: Kopiraj ovaj tekst i paste u ChatGPT/Claude AI
+
+================================================================
+
+Napiši tehnički dio diplomskog rada koji objašnjava implementaciju sistema za prepoznavanje lica. Rad treba biti akademski formalan, detaljan i pisan za diplomski rad na univerzitetu.
+
+KONTEKST:
+- Autor: Harun Hubljar
+- Tema: Detekcija i Prepoznavanje Lica u Realnom Vremenu kroz Obradu Slika
+- Institucija: Sveučilište/Univerzitet 'Vitez'
+- Sistem: Flask web aplikacija sa face_recognition bibliotekom
+
+KORIŠTENE TEHNOLOGIJE:
+- Backend: Python 3.9+, Flask Web Framework
+- Face Recognition: face_recognition biblioteka (bazirana na dlib)
+- Computer Vision: OpenCV
+- Machine Learning: dlib (HOG detekcija + Face embeddings)
+- Frontend: HTML5, CSS3, Bootstrap 5, JavaScript
+- Deployment: Local server (localhost:5000)
+
+FUNKCIONALNOSTI SISTEMA:
+1. Upload slika - detekcija i prepoznavanje lica na slikama
+2. Upload videa - frame-by-frame analiza video zapisa
+3. Real-time detekcija - live prepoznavanje sa web kamerom
+4. Admin panel - dodavanje/brisanje poznatih lica u bazu
+5. Baza poznatih lica - file-based storage sa face encodings
+6. Vizualizacija rezultata - pravougaonici oko lica, labele sa imenima, confidence score
+
+ARHITEKTURA:
+```
+User → Web Browser → Flask App → Face Recognition Module → Known Faces DB
+                                ↓
+                          Results/Visualization
+```
+
+MODULE:
+1. app.py - Flask aplikacija sa routes
+2. face_recognition_module.py - Face recognition logika
+3. config.py - Konfiguracija parametara
+4. templates/ - HTML template-i
+5. known_faces/ - Folder sa slikama poznatih osoba
+
+ALGORITMI:
+- Detekcija: HOG (Histogram of Oriented Gradients)
+- Face Encoding: 128-dimenzionalni vektor (ResNet-based)
+- Prepoznavanje: Euklidska distanca između embeddings-a
+- Threshold: 0.6 (tolerance parametar)
+
+PROCES PREPOZNAVANJA:
+1. User upload-uje sliku
+2. Sistem detektuje lica koristeći HOG algoritam
+3. Za svako lice ekstrahuje 128-dim face encoding
+4. Upoređuje sa encodings-ima poznatih lica iz baze
+5. Računa Euklidsku distancu
+6. Ako distanca < 0.6 → Prepoznato
+7. Crta pravougaonike i labele na slici
+8. Prikazuje rezultat korisniku
+
+IMPLEMENTACIJA:
+
+face_recognition_module.py implementira:
+- load_known_faces() - Učitavanje poznatih lica pri startu
+- process_image() - Obrada slike i prepoznavanje
+- process_video() - Frame-by-frame video obrada
+- draw_faces_on_image() - Vizualizacija rezultata
+
+app.py implementira Flask routes:
+- @app.route('/') - Home stranica
+- @app.route('/upload-image', methods=['POST']) - Upload slike
+- @app.route('/upload-video', methods=['POST']) - Upload videa
+- @app.route('/admin') - Admin panel za upravljanje licima
+- @app.route('/admin/add-person', methods=['POST']) - Dodavanje nove osobe
+- @app.route('/admin/delete-person/<name>', methods=['DELETE']) - Brisanje osobe
+
+OPTIMIZACIJE:
+- Frame skipping u video obradi (procesira svaki N-ti frame)
+- HOG umjesto CNN za brži proces (30fps)
+- Caching face encodings-a
+- Resize slika prije obrade
+
+TESTIRANJE:
+- Testni dataset: 10 osoba, 10 slika po osobi
+- Accuracy: 92%
+- Vrijeme obrade slike (640x480): ~1s
+- Vrijeme obrade videa (30s, 720p): ~3 minute
+
+════════════════════════════════════════════════════════════════
+
+ZADATAK:
+
+Napiši **TEHNIČKI DIO DIPLOMSKOG RADA** (Poglavlje "IMPLEMENTACIJA SISTEMA") koje sadrži:
+
+1. ARHITEKTURA SISTEMA (3-4 stranice)
+   - Opći pregled arhitekture
+   - Dijagram komponenti
+   - Data flow
+   - Interakcija komponenti
+
+2. KORIŠTENE TEHNOLOGIJE (2-3 stranice)
+   - Python i Flask - zašto ove tehnologije
+   - face_recognition biblioteka
+   - OpenCV za image processing
+   - dlib za machine learning
+   - Bootstrap za frontend
+
+3. MODUL ZA DETEKCIJU LICA (4-5 stranica)
+   - HOG (Histogram of Oriented Gradients) algoritam
+   - Kako radi face_recognition.face_locations()
+   - Code snippet sa objašnjenjem
+   - Matematička pozadina
+
+4. MODUL ZA PREPOZNAVANJE LICA (5-6 stranica)
+   - Face embeddings (128-dim vektor)
+   - Kako radi face_recognition.face_encodings()
+   - FaceNet arhitektura (background)
+   - Euklidska distanca za poređenje
+   - Tolerance threshold
+   - Code snippet sa objašnjenjem
+   - Proces odlučivanja (prepoznato/nepoznato)
+
+5. WEB APLIKACIJA (3-4 stranice)
+   - Flask routing sistem
+   - Upload funkcionalnost (multipart/form-data)
+   - File validation i security
+   - Template rendering sa Jinja2
+   - Frontend dizajn (Bootstrap 5)
+   - User flow
+
+6. BAZA POZNATIH LICA (2 stranice)
+   - File-based storage struktura
+   - Loading process pri startu
+   - Dodavanje novih lica
+   - Brisanje lica
+
+7. VIDEO OBRADA (2-3 stranice)
+   - Frame extraction iz videa
+   - Frame skipping optimizacija
+   - Batch processing
+   - Output video generation
+
+8. OPTIMIZACIJE I PERFORMANSE (2 stranice)
+   - HOG vs CNN (brzina vs tačnost)
+   - Frame skip strategija
+   - Image resizing
+   - Caching
+
+STIL PISANJA:
+- Formalan akademski jezik
+- Koristiti tehničke termine
+- Objasniti sve algoritme detaljno
+- Dodati matematičke formule gdje je primjenjivo
+- Koristiti code snippets sa objašnjenjima
+- Navesti dijagrame (opisati ih tekstualno)
+- Referisati na literaturu gdje je potrebno
+
+FORMAT:
+- Times New Roman, 12pt
+- 1.5 line spacing
+- Potpoglavlja jasno odvojena
+- Code snippets u Courier New fontu
+- Matematičke formule u equation formatu
+
+DUŽINA: 20-25 stranica ukupno
+
+════════════════════════════════════════════════════════════════
+
+Počni pisati od poglavlja 4.1 ARHITEKTURA SISTEMA.
+

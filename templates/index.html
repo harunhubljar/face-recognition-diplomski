@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Početna{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-3 fw-bold text-white mb-3">
+        Face Recognition System
+    </h1>
+    <p class="lead text-white mb-4">
+        Detekcija i Prepoznavanje Lica u Realnom Vremenu
+    </p>
+    <p class="text-white-50">
+        <i class="bi bi-person-badge"></i> Autor: Harun Hubljar | Mentor: Redovni profesor Siniša Tomić | Diplomski Rad 2024/2025
+    </p>
+</div>
+
+<!-- Statistika -->
+<div class="row mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-people feature-icon"></i>
+                <h3 class="fw-bold">{{ stats.total_known_faces }}</h3>
+                <p class="text-muted mb-0">Poznata Lica</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-cpu feature-icon"></i>
+                <h3 class="fw-bold">{{ stats.model.upper() }}</h3>
+                <p class="text-muted mb-0">Detection Model</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-graph-up feature-icon"></i>
+                <h3 class="fw-bold">{{ (stats.tolerance * 100) | int }}%</h3>
+                <p class="text-muted mb-0">Accuracy Target</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features -->
+<div class="row g-4">
+    <!-- Image Upload -->
+    <div class="col-md-6 col-lg-3">
+        <a href="/upload-image" class="text-decoration-none">
+            <div class="feature-card">
+                <i class="bi bi-image feature-icon"></i>
+                <h5 class="fw-bold mb-2">Upload Sliku</h5>
+                <p class="text-muted small">
+                    Pošaljite sliku i sistem će automatski detektovati i prepoznati sva lica
+                </p>
+            </div>
+        </a>
+    </div>
+
+    <!-- Video Upload -->
+    <div class="col-md-6 col-lg-3">
+        <a href="/upload-video" class="text-decoration-none">
+            <div class="feature-card">
+                <i class="bi bi-camera-video feature-icon"></i>
+                <h5 class="fw-bold mb-2">Upload Video</h5>
+                <p class="text-muted small">
+                    Analizirajte video zapis frame po frame i dobijte detaljan izvještaj
+                </p>
+            </div>
+        </a>
+    </div>
+
+    <!-- Real-time -->
+    <div class="col-md-6 col-lg-3">
+        <a href="/realtime" class="text-decoration-none">
+            <div class="feature-card">
+                <i class="bi bi-webcam feature-icon"></i>
+                <h5 class="fw-bold mb-2">Real-Time</h5>
+                <p class="text-muted small">
+                    Prepoznavanje lica uživo koristeći web kameru u realnom vremenu
+                </p>
+            </div>
+        </a>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="col-md-6 col-lg-3">
+        <a href="/admin" class="text-decoration-none">
+            <div class="feature-card">
+                <i class="bi bi-gear feature-icon"></i>
+                <h5 class="fw-bold mb-2">Admin Panel</h5>
+                <p class="text-muted small">
+                    Upravljajte bazom poznatih lica i konfigurišite sistem
+                </p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Poznata lica -->
+{% if stats.known_people %}
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-people"></i> Poznata Lica u Bazi</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for person in stats.known_people %}
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <img src="/known_faces/{{ person }}.jpg"
+                                     alt="{{ person }}"
+                                     class="rounded-circle border border-3 border-primary"
+                                     style="width: 80px; height: 80px; object-fit: cover;"
+                                     onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22 fill=%22%236366f1%22%3E?%3C/text%3E%3C/svg%3E';">
+                            </div>
+                            <small class="fw-bold">{{ person }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Kako radi -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-lightbulb"></i> Kako Radi?</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="bi bi-upload" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                        </div>
+                        <h6 class="fw-bold">1. Upload</h6>
+                        <p class="text-muted small">Postavite sliku ili video</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="bi bi-search" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                        </div>
+                        <h6 class="fw-bold">2. Detekcija</h6>
+                        <p class="text-muted small">AI pronalazi lica</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="bi bi-cpu" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                        </div>
+                        <h6 class="fw-bold">3. Analiza</h6>
+                        <p class="text-muted small">Usporedba sa bazom</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="bi bi-check-circle" style="font-size: 2.5rem; color: var(--success-color);"></i>
+                        </div>
+                        <h6 class="fw-bold">4. Rezultat</h6>
+                        <p class="text-muted small">Prepoznavanje</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

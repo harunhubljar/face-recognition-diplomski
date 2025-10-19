@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Upload Video{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-camera-video"></i> Upload Video za Prepoznavanje</h3>
+            </div>
+            <div class="card-body p-4">
+                <form id="videoUploadForm" enctype="multipart/form-data">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="bi bi-film" style="font-size: 4rem; color: var(--primary-color);"></i>
+                        <h5 class="mt-3">Prevucite video ovdje ili kliknite</h5>
+                        <p class="text-muted">Format: MP4, AVI, MOV (max 16MB)</p>
+                        <input type="file" name="file" accept="video/*" required style="display: none;" id="videoInput">
+                        <button type="button" class="btn btn-primary mt-3" onclick="document.getElementById('videoInput').click()">
+                            <i class="bi bi-folder2-open"></i> Odaberi Video
+                        </button>
+                        <div id="fileName" class="mt-3 text-success" style="display: none;"></div>
+                    </div>
+
+                    <!-- Loader (hidden by default) -->
+                    <div id="uploadLoader" style="display: none;" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <h5 class="mt-3">Upload u toku...</h5>
+                        <p class="text-muted">Molimo sačekajte</p>
+                        <div class="progress mt-3" style="height: 25px;">
+                            <div id="uploadProgress" class="progress-bar progress-bar-striped progress-bar-animated"
+                                 role="progressbar" style="width: 0%">0%</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-lg w-100 mt-4">
+                        <i class="bi bi-upload"></i> Upload Video
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle"></i> <strong>Napomena:</strong> Nakon upload-a, video će biti prikazan sa live face detection funkcionalnosti.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const videoInput = document.getElementById('videoInput');
+    const fileName = document.getElementById('fileName');
+    const uploadForm = document.getElementById('videoUploadForm');
+    const uploadArea = document.getElementById('uploadArea');
+    const uploadLoader = document.getElementById('uploadLoader');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadProgress = document.getElementById('uploadProgress');
+
+    // Show file name when selected
+    videoInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            fileName.textContent = `✓ Odabran: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+            fileName.style.display = 'block';
+        }
+    });
+
+    // Handle form submission with AJAX
+    uploadForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(uploadForm);
+        const file = videoInput.files[0];
+
+        if (!file) {
+            alert('Molimo odaberite video fajl!');
+            return;
+        }
+
+        // Show loader, hide upload area
+        uploadArea.style.display = 'none';
+        submitBtn.style.display = 'none';
+        uploadLoader.style.display = 'block';
+
+        try {
+            const xhr = new XMLHttpRequest();
+
+            // Track upload progress
+            xhr.upload.addEventListener('progress', function(e) {
+                if (e.lengthComputable) {
+                    const percentComplete = (e.loaded / e.total) * 100;
+                    uploadProgress.style.width = percentComplete + '%';
+                    uploadProgress.textContent = Math.round(percentComplete) + '%';
+                }
+            });
+
+            // Handle completion
+            xhr.addEventListener('load', function() {
+                if (xhr.status === 200) {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.success) {
+                        // Redirect to video player page
+                        window.location.href = `/view-video/${response.video_id}`;
+                    } else {
+                        alert('Greška: ' + response.error);
+                        resetForm();
+                    }
+                } else {
+                    alert('Greška pri upload-u videa!');
+                    resetForm();
+                }
+            });
+
+            // Handle error
+            xhr.addEventListener('error', function() {
+                alert('Greška pri upload-u videa!');
+                resetForm();
+            });
+
+            // Send request
+            xhr.open('POST', '/upload-video', true);
+            xhr.send(formData);
+
+        } catch (error) {
+            alert('Greška: ' + error.message);
+            resetForm();
+        }
+    });
+
+    function resetForm() {
+        uploadArea.style.display = 'block';
+        submitBtn.style.display = 'block';
+        uploadLoader.style.display = 'none';
+        uploadProgress.style.width = '0%';
+        uploadProgress.textContent = '0%';
+    }
+</script>
+{% endblock %}

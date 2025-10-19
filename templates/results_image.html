@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Rezultati - Slika{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-check-circle"></i> Rezultati Prepoznavanja</h4>
+            </div>
+            <div class="card-body">
+                <img src="/results/{{ result.result_image }}" class="img-fluid rounded mb-4" alt="Result">
+
+                <h5>Pronađeno Lica: <span class="badge bg-primary">{{ result.face_count }}</span></h5>
+
+                {% if result.faces %}
+                <div class="table-responsive mt-3">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ime</th>
+                                <th>Pouzdanost</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for face in result.faces %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ face.name }}</td>
+                                <td>
+                                    {% if face.confidence > 0 %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" style="width: {{ face.confidence }}%">{{ face.confidence }}%</div>
+                                    </div>
+                                    {% else %}
+                                    N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if face.name != "Nepoznato" %}
+                                    <span class="badge bg-success">Prepoznato</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Nepoznato</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <!-- Prepoznata Lica -->
+        {% if result.faces %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-people-fill"></i> Prepoznata Lica</h5>
+            </div>
+            <div class="card-body">
+                {% for face in result.faces %}
+                <div class="face-item mb-3">
+                    <div class="d-flex align-items-center">
+                        {% if face.name != "Nepoznato" %}
+                        <img src="/known_faces/{{ face.name }}.jpg"
+                             alt="{{ face.name }}"
+                             class="rounded-circle me-3"
+                             style="width: 50px; height: 50px; object-fit: cover; border: 2px solid white;"
+                             onerror="this.style.display='none'">
+                        {% else %}
+                        <i class="bi bi-person-x-fill me-3" style="font-size: 50px; color: white;"></i>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 text-white">{{ face.name }}</h6>
+                            {% if face.confidence > 0 %}
+                            <small class="text-white-50">Pouzdanost: {{ face.confidence }}%</small>
+                            {% endif %}
+                        </div>
+                        {% if face.name != "Nepoznato" %}
+                        <span class="badge bg-light text-success fs-6"><i class="bi bi-check-circle-fill"></i></span>
+                        {% else %}
+                        <span class="badge bg-light text-danger fs-6"><i class="bi bi-x-circle-fill"></i></span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Akcije -->
+        <div class="card">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Akcije</h6>
+                <a href="/upload-image" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-arrow-repeat"></i> Nova Slika
+                </a>
+                <a href="/" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-house"></i> Početna
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .face-item {
+        padding: 12px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease;
+    }
+
+    .face-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}

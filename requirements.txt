@@ -1,0 +1,24 @@
+# Face Recognition Diplomski - Python Dependencies
+
+# Core Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Face Recognition & Computer Vision
+opencv-python==4.8.1.78
+face-recognition==1.3.0
+dlib==19.24.2
+numpy==1.24.3
+Pillow==10.1.0
+
+# Image Processing
+scikit-image==0.22.0
+imageio==2.33.0
+imageio-ffmpeg==0.4.9
+
+# Utilities
+python-dotenv==1.0.0
+
+# Optional: Database
+# SQLAlchemy==2.0.23
+# Flask-SQLAlchemy==3.1.1
